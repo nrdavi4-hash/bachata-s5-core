@@ -24,8 +24,10 @@ namespace {
 constexpr size_t kLogTop  = 6;
 constexpr size_t kFileTop = 60;
 
-// Clock probe defaults: ~0.7 ms of FMA work on an Adreno 830 at its top clock.
-constexpr long     kProbeDefaultMs         = 2000;
+// Keep the synthetic clock probe off during normal gameplay. Its global barriers and
+// artificial compute dispatch can disturb GPU scheduling, especially on mobile Mali devices.
+// Enable explicitly with KYTY_GPU_PROBE_MS when collecting diagnostics.
+constexpr long     kProbeDefaultMs         = 0;
 constexpr uint32_t kProbeDefaultIterations = 4096;
 constexpr uint32_t kProbeDefaultGroups     = 1024;
 
