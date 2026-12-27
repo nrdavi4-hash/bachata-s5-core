@@ -389,9 +389,8 @@ static void VulkanFindPhysicalDevice(vk::Instance instance, vk::SurfaceKHR surfa
 			check_format(vk::Format::eB8G8R8A8Unorm, storage_features, "storage image");
 		}
 
-		if (!skip_device && device_properties.limits.maxSamplerAnisotropy < 16.0f) {
-			reject("maxSamplerAnisotropy < 16.0f");
-		}
+		// Anisotropy is optional and SamplerCache clamps to the device limit.
+		// Do not reject mobile GPUs solely because they expose less than 16x.
 
 		if (skip_device) {
 			continue;
