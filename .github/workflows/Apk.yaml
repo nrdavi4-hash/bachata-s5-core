@@ -1,0 +1,52 @@
+name: Build APK (Bachata S5 Core)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch: # Permite rodar manualmente pela aba Actions
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Baixa o código-fonte junto com todos os submódulos (3rdparty, SDL3, etc.)
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # 2. Configura o Java (JDK 17 é o padrão para projetos CMake/Gradle recentes)
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      # 3. Configura o SDK e NDK do Android
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      # 4. Instala ferramentas nativas (CMake e Ninja) necessárias para compilar o core C++
+      - name: Install CMake and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build
+
+      # 5. Dá permissão de execução ao Gradle Wrapper na pasta android
+      - name: Grant execute permission for gradlew
+        run: chmod +x android/gradlew
+
+      # 6. Compila o APK em modo Release (ou Debug, se preferir)
+      - name: Build APK with Gradle
+        working-directory: ./android
+        run: ./gradlew assembleRelease
+
+      # 7. Disponibiliza o APK gerado para download na aba Actions
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bachata-s5-core-apk
+          path: android/app/build/outputs/apk/**/*.apk
