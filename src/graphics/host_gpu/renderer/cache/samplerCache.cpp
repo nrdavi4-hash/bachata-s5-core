@@ -133,12 +133,17 @@ vk::Sampler SamplerCache::GetSampler(const ShaderSamplerResource& r, bool intege
         static_cast<float>(static_cast<int16_t>((r.LodBias() ^ 0x2000u) - 0x2000u)) / 256.0f,
         -max_lod_bias, max_lod_bias
     );
-	sampler_info.anisotropyEnable        = (aniso ? VK_TRUE : VK_FALSE);
-	sampler_info.maxAnisotropy           = aniso_ratio;
+	sampler_info.anisotropyEnable = (aniso ? VK_TRUE : VK_FALSE);
 	if (!m_graphics.sampler_anisotropy_enabled) {
-		// Feature absent on PanVK: request ordinary filtering, not an invalid sampler.
+		// Feature absent on PanVK and some mobile drivers: request ordinary filtering.
 		sampler_info.anisotropyEnable = VK_FALSE;
 		sampler_info.maxAnisotropy    = 1.0f;
+	} else {
+		// Guest registers can request 16x even when the host GPU exposes a lower limit.
+		// Keep the sampler valid and use the strongest anisotropy this device supports.
+		const float max_supported =
+		    m_graphics.GetPhysicalDeviceProperties().limits.maxSamplerAnisotropy;
+		sampler_info.maxAnisotropy = std::clamp(aniso_ratio, 1.0f, max_supported);
 	}
 	// OpImageSampleDref requires a comparison sampler even for compareOp=Never
 	// (encoded as zero). Enabling comparison based on the register alone would
