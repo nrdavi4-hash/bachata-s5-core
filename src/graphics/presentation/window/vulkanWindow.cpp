@@ -317,6 +317,14 @@ static void VulkanFindPhysicalDevice(vk::Instance instance, vk::SurfaceKHR surfa
 		check_feature(device_features2.features.shaderStorageImageWriteWithoutFormat,
 		              "shaderStorageImageWriteWithoutFormat");
 
+		// These features are required by VulkanCreateDevice. Check them during device
+		// selection so unsupported mobile GPUs are rejected with a precise reason instead
+		// of reaching a later fatal path during logical-device creation.
+		check_feature(device_features2.features.shaderInt64, "shaderInt64");
+		check_feature(device_features2.features.vertexPipelineStoresAndAtomics,
+		              "vertexPipelineStoresAndAtomics");
+		check_feature(device_features2.features.dualSrcBlend, "dualSrcBlend");
+
 		check_feature(device_features2.features.shaderImageGatherExtended,
 		              "shaderImageGatherExtended");
 
